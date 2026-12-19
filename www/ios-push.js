@@ -99,20 +99,15 @@
       if (!isSwSupported()) return Promise.resolve(null);
       if (!swRegPromise) {
         swRegPromise = navigator.serviceWorker
-          .register('/sw.js', { scope: '/' })
+          .register('./sw.js', { scope: './' })
           .then(reg => {
             try { reg.update(); } catch {}
             return reg;
           })
-          .catch(() =>
-            navigator.serviceWorker.register('./sw.js').then(reg => {
-              try { reg.update(); } catch {}
-              return reg;
-            }).catch(err => {
-              console.warn('KAMAY SW registro omitido:', err);
-              return null;
-            })
-          );
+          .catch(err => {
+            console.warn('KAMAY SW registro omitido:', err);
+            return null;
+          });
       }
       return swRegPromise;
     }
@@ -332,8 +327,8 @@
       if (Notification.permission !== 'granted') return false;
       const payload = {
         body,
-        icon: '/icons/icon-192.png',
-        badge: '/icons/notif-badge.png',
+        icon: new URL('icons/icon-192.png', location.href).href,
+        badge: new URL('icons/notif-badge.png', location.href).href,
         tag: data.appointmentId ? `appt-${data.appointmentId}` : 'kamay-new-appointment',
         renotify: true,
         data
